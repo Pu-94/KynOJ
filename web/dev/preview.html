@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>KYN · 3D 联机 OI 考场</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="gl"></canvas>
+
+  <!-- ======================= HUD ======================= -->
+  <div id="hud" class="hidden">
+    <div id="crosshair"></div>
+
+    <div id="hud-top">
+      <div class="pill" id="hud-phase-pill"><span class="dot"></span><span id="hud-phase">候考中</span></div>
+      <div class="pill timer" id="hud-timer">未开赛</div>
+      <div class="pill"><span id="hud-count">0</span> 人在线</div>
+    </div>
+
+    <div id="host-bar" class="hidden">
+      <span class="host-tag">房主</span>
+      <select id="duration" title="比赛时长">
+        <option value="180">3 分钟（测试）</option>
+        <option value="1800" selected>30 分钟</option>
+        <option value="3600">60 分钟</option>
+        <option value="5400">90 分钟</option>
+        <option value="7200">120 分钟</option>
+      </select>
+      <button id="btn-reload" class="btn" title="修改服务器 problems 目录下的 problems.json 和测试点后，点此立刻热更新题库（不重启服务端）">重载题库</button>
+      <button id="btn-start" class="btn primary">开始比赛</button>
+    </div>
+
+    <div id="hint" class="hidden"></div>
+    <div id="click-tip" class="hidden">点击画面锁定鼠标 · WASD 移动 · 空格 跳跃 · E 入座 · Tab 榜单 · Esc 菜单</div>
+
+    <div id="hud-bottom">
+      <div class="keys">
+        <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动</span>
+        <span><kbd>空格</kbd> 跳跃</span>
+        <span><kbd>Shift</kbd> 奔跑</span>
+        <span><kbd>E</kbd> 入座 / 起立</span>
+        <span><kbd>Tab</kbd> 榜单</span>
+        <span><kbd>Esc</kbd> 菜单</span>
+      </div>
+      <div id="hud-me"></div>
+    </div>
+  </div>
+
+  <!-- ======================= 榜单 ======================= -->
+  <div id="board" class="overlay hidden">
+    <div class="panel board-panel">
+      <div class="panel-head">
+        <h2>实时榜单</h2>
+        <button class="btn ghost" id="btn-board-close">关闭</button>
+      </div>
+      <div id="board-body"></div>
+    </div>
+  </div>
+
+  <!-- ======================= 代码编辑器 ======================= -->
+  <div id="editor" class="overlay hidden">
+    <div class="editor-wrap">
+      <header class="ed-head">
+        <div class="ed-left">
+          <span class="badge" id="ed-seat">-- 号机位</span>
+          <span class="ed-status" id="ed-status">候考中</span>
+        </div>
+        <div class="ed-timer" id="ed-timer">--:--</div>
+        <div class="ed-right">
+          <button id="ed-submit" class="btn primary">提交评测 <kbd>Ctrl+Enter</kbd></button>
+          <button id="ed-stand" class="btn">起立 <kbd>Esc</kbd></button>
+        </div>
+      </header>
+      <div class="ed-body">
+        <aside class="ed-side">
+          <div id="ed-tabs" class="tabs"></div>
+          <div id="ed-statement" class="statement">等待房主开始比赛…</div>
+        </aside>
+        <section class="ed-main">
+          <div class="code-head">
+            <span id="ed-file">main.cpp</span>
+            <span class="muted">C++17 · GNU G++ · -O2 · 时限 1s</span>
+          </div>
+          <div class="code-box">
+            <pre id="ed-gutter" class="gutter" aria-hidden="true">1</pre>
+            <textarea id="ed-text" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off"></textarea>
+          </div>
+          <div class="ed-foot">
+            <div id="ed-result" class="ed-result idle">尚未提交</div>
+            <div id="ed-subs" class="ed-subs"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================= 菜单 ======================= -->
+  <div id="menu" class="overlay hidden">
+    <div class="panel menu-panel">
+      <h2>已暂停</h2>
+      <p class="muted">鼠标已解锁。点击“继续游戏”后需再次点击画面锁定鼠标。</p>
+      <button id="btn-resume" class="btn primary big">继续游戏</button>
+      <button id="btn-board2" class="btn big">查看榜单</button>
+      <button id="btn-leave" class="btn danger big">离开考场</button>
+    </div>
+  </div>
+
+  <!-- ======================= 启动器 ======================= -->
+  <div id="launcher" class="overlay">
+    <div class="launcher-card">
+      <div class="brand">
+        <div class="logo">KYN</div>
+        <div class="brand-text">
+          <h1>3D 联机 OI 考场</h1>
+          <p>一台电脑创建考场，其他电脑输入主机 IP 加入 · 第一人称走进机房 · 入座写题 · 本地 g++ 自动评测</p>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-row">
+          <label for="in-name">昵称</label>
+          <input id="in-name" maxlength="12" placeholder="你的考号 / 昵称">
+        </div>
+        <div class="form-row">
+          <label for="in-port">端口</label>
+          <input id="in-port" type="number" value="9527" min="1" max="65535">
+        </div>
+      </div>
+
+      <div class="cards">
+        <div class="card">
+          <h3>创建考场 <span class="tag accent">主机</span></h3>
+          <p>在本机启动服务端（端口见上），同时以第一名考生身份进入考场并成为房主，可开始比赛、查看全员成绩。题库和测试数据都在本机的 <code>problems\</code> 目录，随时可改，点「重载题库」或直接重新开赛即可生效。</p>
+          <button id="btn-host" class="btn primary big">创建考场</button>
+        </div>
+        <div class="card">
+          <h3>加入考场 <span class="tag">考生</span></h3>
+          <p>输入房主电脑的局域网 IP 地址（同一 Wi-Fi / 交换机下，可用 <code>ipconfig</code> 查询 IPv4 地址）。</p>
+          <div class="join-row">
+            <input id="in-ip" placeholder="例如 192.168.1.23" value="127.0.0.1">
+            <button id="btn-join" class="btn big">加入考场</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="launcher-msg" class="launcher-msg"></div>
+      <div class="launcher-foot">KYN · 局域网联机原型 · C++ / WebView2 / three.js</div>
+    </div>
+  </div>
+
+  <div id="toasts"></div>
+</div>
+<script src="./mock-bridge.js"></script>
+<script type="module" src="../js/main.js"></script>
+</body>
+</html>

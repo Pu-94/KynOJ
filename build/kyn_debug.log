@@ -1,0 +1,22 @@
+[25570484] OnEnvironmentReady
+[25570484] createEnv hr=0
+[25570843] OnControllerReady
+[25570859] Controller visible=1 hwndVisible=1 client=1366x860 hwnd=2426440
+[25570890] Navigate hr=0 webDir=H:\Kyn\web
+[25573000] WebMessage in: {"cmd":"log","msg":"boot ok url=https://kyn.local/index.html bridge=true"}
+[25573015] JS: boot ok url=https://kyn.local/index.html bridge=true
+[25573015] NavigationCompleted hr=0 success=1 status=0
+[25578062] WebMessage in: {"cmd":"host","name":"Cait","port":9527}
+[25578062] cmd=host
+[25585953] WebMessage in: {"cmd":"send","m":{"t":"sit","seat":7}}
+[25604296] WebMessage in: {"cmd":"send","m":{"t":"stand"}}
+[25605125] WebMessage in: {"cmd":"send","m":{"t":"start","duration":1800}}
+[25607343] WebMessage in: {"cmd":"send","m":{"t":"sit","seat":7}}
+[25621890] WebMessage in: {"cmd":"send","m":{"t":"submit","p":0,"code":"#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    // A. A + B Problem\n    co
+[25629406] WM_CLOSE
+[25629453] WM_DESTROY
+[25629453] WebView::Close controller=140548510925576 webview=140548510977024
+[25629484] controller closed
+[25629515] WebView::Close done
+[25629531] message loop exited
+[25629578] bye

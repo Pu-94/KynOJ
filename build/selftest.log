@@ -1,0 +1,38 @@
+kyn selftest: web=H:\Kyn\web
+problems=H:\Kyn\problems
+gpp=H:\Kyn\toolchain\mingw64\bin\g++.exe
+server started on port 19527
+[ OK ] host tcp connect
+[ OK ] host receives welcome
+[ OK ] first player becomes host
+[ OK ] guest tcp connect
+[ OK ] guest receives welcome
+[ OK ] guest sees host in lobby
+[ OK ] host notified of guest join
+[ OK ] non-host cannot start contest
+[ OK ] contest running after host start
+[ OK ] guest receives contest start
+[ OK ] state broadcast carries guest position
+[ OK ] submit rejected before sitting
+[ OK ] guest sits at seat 3
+[ OK ] seat 3 occupied for host
+[ OK ] judge result A arrives
+[ OK ] problem A accepted, score 100
+[ OK ] judge result WA arrives
+[ OK ] wrong answer detected
+[ OK ] judge result B arrives
+[ OK ] problem B accepted, score 100
+[ OK ] judge result CE arrives
+[ OK ] compile error detected
+[ OK ] scoreboard total 200 for guest
+[ OK ] host can end contest early
+[ OK ] hot reload picks up new problem C
+[ OK ] guest receives updated problem list
+[ OK ] restarted contest carries 3 problems
+[ OK ] new problem C judged AC with server-supplied data
+[ OK ] scoreboard rebuilt for 3 problems (guest 100 after restart)
+[ OK ] contest ends second time
+[ OK ] broken problems.json rejected with error toast
+[ OK ] auto hot reload pushes original 2 problems after file restore
+[ OK ] host transfers on disconnect
+SELFTEST PASSED
